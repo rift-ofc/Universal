@@ -1,0 +1,507 @@
+-- Rift Hub Script
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local TeleportService = game:GetService("TeleportService")
+
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+
+-- Проверка на мобильное устройство
+local isMobile = UIS.TouchEnabled
+
+-- Создание интерфейса
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "RiftHubGUI"
+ScreenGui.Parent = player.PlayerGui
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = isMobile and UDim2.new(0, 320, 0, 380) or UDim2.new(0, 350, 0, 400)
+MainFrame.Position = isMobile and UDim2.new(0.5, -160, 0.5, -190) or UDim2.new(0.5, -175, 0.5, -200)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+MainFrame.BorderSizePixel = 0
+MainFrame.Parent = ScreenGui
+
+-- Скругление углов
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 15)
+UICorner.Parent = MainFrame
+
+-- Заголовок (для перемещения)
+local Title = Instance.new("TextLabel")
+Title.Name = "Title"
+Title.Size = UDim2.new(1, 0, 0, isMobile and 45 or 50)
+Title.Position = UDim2.new(0, 0, 0, 0)
+Title.BackgroundColor3 = Color3.fromRGB(45, 45, 60)
+Title.Text = "RIFT HUB"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextScaled = true
+Title.Font = Enum.Font.GothamBold
+Title.Parent = MainFrame
+
+-- Скругление заголовка
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 15)
+TitleCorner.Parent = Title
+
+-- Кнопка закрытия
+local CloseButton = Instance.new("TextButton")
+CloseButton.Name = "CloseButton"
+CloseButton.Size = isMobile and UDim2.new(0, 28, 0, 28) or UDim2.new(0, 30, 0, 30)
+CloseButton.Position = isMobile and UDim2.new(1, -33, 0, 8) or UDim2.new(1, -35, 0, 10)
+CloseButton.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.TextSize = isMobile and 16 or 18
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.Parent = Title
+
+local CloseButtonCorner = Instance.new("UICorner")
+CloseButtonCorner.CornerRadius = UDim.new(0, 8)
+CloseButtonCorner.Parent = CloseButton
+
+-- Контейнер для элементов
+local Container = Instance.new("Frame")
+Container.Name = "Container"
+Container.Size = UDim2.new(1, isMobile and -30 or -40, 1, isMobile and -85 or -90)
+Container.Position = UDim2.new(0, isMobile and 15 or 20, 0, isMobile and 65 or 70)
+Container.BackgroundTransparency = 1
+Container.Parent = MainFrame
+
+-- Функция скорости
+local SpeedLabel = Instance.new("TextLabel")
+SpeedLabel.Name = "SpeedLabel"
+SpeedLabel.Size = UDim2.new(1, 0, 0, isMobile and 28 or 30)
+SpeedLabel.Position = UDim2.new(0, 0, 0, 0)
+SpeedLabel.BackgroundTransparency = 1
+SpeedLabel.Text = "Скорость игрока:"
+SpeedLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+SpeedLabel.TextSize = isMobile and 16 or 18
+SpeedLabel.TextXAlignment = Enum.TextXAlignment.Left
+SpeedLabel.Parent = Container
+
+local SpeedBox = Instance.new("TextBox")
+SpeedBox.Name = "SpeedBox"
+SpeedBox.Size = UDim2.new(1, 0, 0, isMobile and 32 or 35)
+SpeedBox.Position = UDim2.new(0, 0, 0, isMobile and 32 or 35)
+SpeedBox.BackgroundColor3 = Color3.fromRGB(50, 50, 65)
+SpeedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+SpeedBox.Text = "16"
+SpeedBox.PlaceholderText = "Введите скорость..."
+SpeedBox.TextSize = isMobile and 14 or 16
+SpeedBox.Parent = Container
+
+local SpeedBoxCorner = Instance.new("UICorner")
+SpeedBoxCorner.CornerRadius = UDim.new(0, 8)
+SpeedBoxCorner.Parent = SpeedBox
+
+-- Функция прыжка
+local JumpLabel = Instance.new("TextLabel")
+JumpLabel.Name = "JumpLabel"
+JumpLabel.Size = UDim2.new(1, 0, 0, isMobile and 28 or 30)
+JumpLabel.Position = UDim2.new(0, 0, 0, isMobile and 79 or 85)
+JumpLabel.BackgroundTransparency = 1
+JumpLabel.Text = "Высота прыжка:"
+JumpLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+JumpLabel.TextSize = isMobile and 16 or 18
+JumpLabel.TextXAlignment = Enum.TextXAlignment.Left
+JumpLabel.Parent = Container
+
+local JumpBox = Instance.new("TextBox")
+JumpBox.Name = "JumpBox"
+JumpBox.Size = UDim2.new(1, 0, 0, isMobile and 32 or 35)
+JumpBox.Position = UDim2.new(0, 0, 0, isMobile and 112 or 120)
+JumpBox.BackgroundColor3 = Color3.fromRGB(50, 50, 65)
+JumpBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+JumpBox.Text = "50"
+JumpBox.PlaceholderText = "Введите высоту прыжка..."
+JumpBox.TextSize = isMobile and 14 or 16
+JumpBox.Parent = Container
+
+local JumpBoxCorner = Instance.new("UICorner")
+JumpBoxCorner.CornerRadius = UDim.new(0, 8)
+JumpBoxCorner.Parent = JumpBox
+
+-- Кнопка телепорта к игроку
+local TeleportButton = Instance.new("TextButton")
+TeleportButton.Name = "TeleportButton"
+TeleportButton.Size = UDim2.new(1, 0, 0, isMobile and 45 or 50)
+TeleportButton.Position = UDim2.new(0, 0, 0, isMobile and 162 or 180)
+TeleportButton.BackgroundColor3 = Color3.fromRGB(70, 120, 200)
+TeleportButton.Text = "Телепорт к игроку"
+TeleportButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+TeleportButton.TextSize = isMobile and 16 or 18
+TeleportButton.Font = Enum.Font.GothamBold
+TeleportButton.Parent = Container
+
+local TeleportButtonCorner = Instance.new("UICorner")
+TeleportButtonCorner.CornerRadius = UDim.new(0, 10)
+TeleportButtonCorner.Parent = TeleportButton
+
+-- Список игроков для телепорта
+local PlayersDropdown = Instance.new("Frame")
+PlayersDropdown.Name = "PlayersDropdown"
+PlayersDropdown.Size = UDim2.new(1, 0, 0, isMobile and 32 or 35)
+PlayersDropdown.Position = UDim2.new(0, 0, 0, isMobile and 222 or 245)
+PlayersDropdown.BackgroundColor3 = Color3.fromRGB(50, 50, 65)
+PlayersDropdown.Visible = false
+PlayersDropdown.Parent = Container
+
+local DropdownCorner = Instance.new("UICorner")
+DropdownCorner.CornerRadius = UDim.new(0, 8)
+DropdownCorner.Parent = PlayersDropdown
+
+local SelectedPlayerLabel = Instance.new("TextLabel")
+SelectedPlayerLabel.Name = "SelectedPlayerLabel"
+SelectedPlayerLabel.Size = UDim2.new(1, -40, 1, 0)
+SelectedPlayerLabel.Position = UDim2.new(0, 10, 0, 0)
+SelectedPlayerLabel.BackgroundTransparency = 1
+SelectedPlayerLabel.Text = "Выберите игрока..."
+SelectedPlayerLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+SelectedPlayerLabel.TextSize = isMobile and 14 or 16
+SelectedPlayerLabel.TextXAlignment = Enum.TextXAlignment.Left
+SelectedPlayerLabel.Parent = PlayersDropdown
+
+local DropdownButton = Instance.new("TextButton")
+DropdownButton.Name = "DropdownButton"
+DropdownButton.Size = isMobile and UDim2.new(0, 28, 0, 28) or UDim2.new(0, 30, 0, 30)
+DropdownButton.Position = isMobile and UDim2.new(1, -33, 0.5, -14) or UDim2.new(1, -35, 0.5, -15)
+DropdownButton.BackgroundTransparency = 1
+DropdownButton.Text = "▼"
+DropdownButton.TextColor3 = Color3.fromRGB(200, 200, 200)
+DropdownButton.TextSize = isMobile and 18 or 20
+DropdownButton.Parent = PlayersDropdown
+
+local PlayersList = Instance.new("ScrollingFrame")
+PlayersList.Name = "PlayersList"
+PlayersList.Size = UDim2.new(1, 0, 0, isMobile and 140 or 150)
+PlayersList.Position = UDim2.new(0, 0, 1, 5)
+PlayersList.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+PlayersList.BorderSizePixel = 0
+PlayersList.ScrollBarThickness = 5
+PlayersList.Visible = false
+PlayersList.Parent = PlayersDropdown
+
+local PlayersListLayout = Instance.new("UIListLayout")
+PlayersListLayout.Parent = PlayersList
+
+local PlayersListCorner = Instance.new("UICorner")
+PlayersListCorner.CornerRadius = UDim.new(0, 8)
+PlayersListCorner.Parent = PlayersList
+
+-- Переменные для перемещения окна
+local dragging = false
+local dragStart
+local startPos
+
+-- Функция для получения позиции касания
+local function getTouchPosition(input)
+    if isMobile then
+        return input.Position
+    else
+        return input.Position
+    end
+end
+
+-- Функции для перемещения окна (работает на ПК и мобильных)
+local function updateInput(input)
+    local touchPos = getTouchPosition(input)
+    local delta = touchPos - dragStart
+    MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+
+-- Обработка начала перетаскивания (ПК и мобильные)
+local function startDragging(input)
+    if (isMobile and input.UserInputType == Enum.UserInputType.Touch) or 
+       (not isMobile and input.UserInputType == Enum.UserInputType.MouseButton1) then
+        
+        -- Проверяем, не нажата ли кнопка закрытия
+        local touchPos = getTouchPosition(input)
+        local closeButtonAbsolutePos = CloseButton.AbsolutePosition
+        local closeButtonSize = CloseButton.AbsoluteSize
+        
+        if touchPos.X >= closeButtonAbsolutePos.X and touchPos.X <= closeButtonAbsolutePos.X + closeButtonSize.X and
+           touchPos.Y >= closeButtonAbsolutePos.Y and touchPos.Y <= closeButtonAbsolutePos.Y + closeButtonSize.Y then
+            return -- Не начинаем перетаскивание если нажали на кнопку закрытия
+        end
+        
+        dragging = true
+        dragStart = touchPos
+        startPos = MainFrame.Position
+        
+        if isMobile then
+            -- Для мобильных: отслеживаем движение и окончание касания
+            local connection
+            connection = UIS.TouchMoved:Connect(function(touchInput)
+                if dragging then
+                    updateInput(touchInput)
+                end
+            end)
+            
+            UIS.TouchEnded:Connect(function(touchInput)
+                if dragging then
+                    dragging = false
+                    connection:Disconnect()
+                end
+            end)
+        end
+    end
+end
+
+-- Обработка для ПК
+Title.InputBegan:Connect(function(input)
+    if not isMobile then
+        startDragging(input)
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+-- Обработка для мобильных
+if isMobile then
+    Title.InputBegan:Connect(function(input)
+        startDragging(input)
+    end)
+    
+    -- Обработка движения для мобильных
+    UIS.TouchMoved:Connect(function(input)
+        if dragging then
+            updateInput(input)
+        end
+    end)
+    
+    UIS.TouchEnded:Connect(function()
+        dragging = false
+    end)
+end
+
+-- Обработка для ПК (мышь)
+Title.InputChanged:Connect(function(input)
+    if not isMobile and input.UserInputType == Enum.UserInputType.MouseMovement then
+        if dragging then
+            updateInput(input)
+        end
+    end
+end)
+
+-- Переменные
+local speedEnabled = false
+local jumpEnabled = false
+local selectedPlayer = nil
+local originalWalkSpeed = humanoid.WalkSpeed
+local originalJumpPower = humanoid.JumpPower
+
+-- Функции
+local function updateSpeed()
+    if speedEnabled then
+        local speed = tonumber(SpeedBox.Text)
+        if speed and speed > 0 then
+            humanoid.WalkSpeed = speed
+        end
+    end
+end
+
+local function updateJump()
+    if jumpEnabled then
+        local jump = tonumber(JumpBox.Text)
+        if jump and jump > 0 then
+            humanoid.JumpPower = jump
+        end
+    end
+end
+
+-- Обработчики для TextBox
+SpeedBox.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        speedEnabled = true
+        updateSpeed()
+    end
+end)
+
+JumpBox.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        jumpEnabled = true
+        updateJump()
+    end
+end)
+
+-- Функция обновления списка игроков
+local function updatePlayersList()
+    for _, child in pairs(PlayersList:GetChildren()) do
+        if child:IsA("TextButton") then
+            child:Destroy()
+        end
+    end
+    
+    local playerCount = 0
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr ~= player then
+            playerCount = playerCount + 1
+            local PlayerButton = Instance.new("TextButton")
+            PlayerButton.Size = UDim2.new(1, -10, 0, isMobile and 38 or 40)
+            PlayerButton.Position = UDim2.new(0, 5, 0, 0)
+            PlayerButton.BackgroundColor3 = Color3.fromRGB(60, 60, 75)
+            PlayerButton.Text = plr.Name
+            PlayerButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+            PlayerButton.TextSize = isMobile and 14 or 16
+            PlayerButton.Parent = PlayersList
+            
+            local ButtonCorner = Instance.new("UICorner")
+            ButtonCorner.CornerRadius = UDim.new(0, 6)
+            ButtonCorner.Parent = PlayerButton
+            
+            PlayerButton.MouseButton1Click:Connect(function()
+                selectedPlayer = plr
+                SelectedPlayerLabel.Text = plr.Name
+                PlayersList.Visible = false
+                DropdownButton.Text = "▼"
+            end)
+        end
+    end
+    
+    PlayersList.CanvasSize = UDim2.new(0, 0, 0, playerCount * (isMobile and 38 or 40) + 5)
+end
+
+-- Кнопка раскрытия списка игроков
+DropdownButton.MouseButton1Click:Connect(function()
+    PlayersList.Visible = not PlayersList.Visible
+    if PlayersList.Visible then
+        updatePlayersList()
+        DropdownButton.Text = "▲"
+    else
+        DropdownButton.Text = "▼"
+    end
+end)
+
+-- Кнопка телепорта
+TeleportButton.MouseButton1Click:Connect(function()
+    if selectedPlayer then
+        local targetChar = selectedPlayer.Character
+        if targetChar then
+            local targetHRP = targetChar:FindFirstChild("HumanoidRootPart")
+            local playerHRP = character:FindFirstChild("HumanoidRootPart")
+            if targetHRP and playerHRP then
+                playerHRP.CFrame = targetHRP.CFrame
+                
+                -- Виброотклик для мобильных
+                if isMobile then
+                    pcall(function()
+                        game:GetService("HapticService"):SetMotor("LeftTrigger", 0.5)
+                        wait(0.1)
+                        game:GetService("HapticService"):SetMotor("LeftTrigger", 0)
+                    end)
+                end
+            end
+        end
+    else
+        PlayersDropdown.Visible = true
+        TeleportButton.Position = UDim2.new(0, 0, 0, isMobile and 147 or 170)
+    end
+end)
+
+-- Кнопка закрытия
+CloseButton.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- Скрытие выпадающего списка при клике вне его
+UIS.InputBegan:Connect(function(input)
+    if (isMobile and input.UserInputType == Enum.UserInputType.Touch) or 
+       (not isMobile and input.UserInputType == Enum.UserInputType.MouseButton1) then
+        
+        local mousePos = getTouchPosition(input)
+        local dropdownPos = PlayersDropdown.AbsolutePosition
+        local dropdownSize = PlayersDropdown.AbsoluteSize
+        
+        if mousePos.X < dropdownPos.X or mousePos.X > dropdownPos.X + dropdownSize.X or
+           mousePos.Y < dropdownPos.Y or mousePos.Y > dropdownPos.Y + dropdownSize.Y + (isMobile and 140 or 155) then
+            PlayersList.Visible = false
+            DropdownButton.Text = "▼"
+        end
+    end
+end)
+
+-- Обработка изменений персонажа
+player.CharacterAdded:Connect(function(newChar)
+    character = newChar
+    humanoid = newChar:WaitForChild("Humanoid")
+    originalWalkSpeed = humanoid.WalkSpeed
+    originalJumpPower = humanoid.JumpPower
+    
+    if speedEnabled then
+        updateSpeed()
+    end
+    
+    if jumpEnabled then
+        updateJump()
+    end
+end)
+
+-- Сброс скорости при отключении
+UIS.WindowFocusReleased:Connect(function()
+    if humanoid then
+        humanoid.WalkSpeed = originalWalkSpeed
+        humanoid.JumpPower = originalJumpPower
+    end
+end)
+
+-- Инициализация
+PlayersDropdown.Visible = false
+updateSpeed()
+updateJump()
+
+-- Горячая клавиша для открытия/закрытия меню (F5 на ПК)
+if not isMobile then
+    UIS.InputBegan:Connect(function(input, gameProcessed)
+        if not gameProcessed then
+            if input.KeyCode == Enum.KeyCode.F5 then
+                MainFrame.Visible = not MainFrame.Visible
+            end
+        end
+    end)
+end
+
+-- Кнопка для мобильных устройств (чтобы открыть/закрыть меню)
+if isMobile then
+    local MobileToggleButton = Instance.new("TextButton")
+    MobileToggleButton.Name = "MobileToggleButton"
+    MobileToggleButton.Size = UDim2.new(0, 60, 0, 60)
+    MobileToggleButton.Position = UDim2.new(1, -70, 0, 20)
+    MobileToggleButton.BackgroundColor3 = Color3.fromRGB(70, 120, 200)
+    MobileToggleButton.Text = "☰"
+    MobileToggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    MobileToggleButton.TextSize = 24
+    MobileToggleButton.Font = Enum.Font.GothamBold
+    MobileToggleButton.Parent = ScreenGui
+    
+    local MobileToggleCorner = Instance.new("UICorner")
+    MobileToggleCorner.CornerRadius = UDim.new(0, 15)
+    MobileToggleCorner.Parent = MobileToggleButton
+    
+    MobileToggleButton.MouseButton1Click:Connect(function()
+        MainFrame.Visible = not MainFrame.Visible
+    end)
+    
+    -- Также можно перетаскивать за эту кнопку
+    MobileToggleButton.InputBegan:Connect(function(input)
+        startDragging(input)
+    end)
+end
+
+-- Инструкция для пользователя
+print("=== RIFT HUB ЗАГРУЖЕН ===")
+if isMobile then
+    print("Мобильная версия активирована")
+    print("Чтобы перемещать меню: зажмите палец на синей полосе 'RIFT HUB' и двигайте")
+    print("Кнопка '☰' в правом верхнем углу скрывает/показывает меню")
+else
+    print("ПК версия активирована")
+    print("Чтобы перемещать меню: зажмите ЛКМ на синей полосе 'RIFT HUB' и двигайте")
+    print("Клавиша F5 скрывает/показывает меню")
+end
